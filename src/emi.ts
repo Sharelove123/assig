@@ -223,3 +223,49 @@ export function calculateEmi(
     interestPercent,
   };
 }
+
+export function clampNumber(raw: string, min: number, max: number, fallback: number): number {
+  const num = Number(raw);
+  if (!Number.isFinite(num)) return fallback;
+  return Math.min(max, Math.max(min, num));
+}
+
+export function convertTenureOnUnitChange(
+  rawTenure: string,
+  fromUnit: TenureUnit,
+  toUnit: TenureUnit
+): string {
+  if (fromUnit === toUnit) return rawTenure;
+  const numeric = Number(rawTenure.trim());
+  if (!Number.isFinite(numeric) || numeric <= 0) return rawTenure;
+
+  if (toUnit === 'months') {
+    const months = Math.round(numeric * 12);
+    return String(Math.min(EMI_LIMITS.tenure.maxMonths, Math.max(EMI_LIMITS.tenure.minMonths, months)));
+  }
+
+  const cleanYears =
+    numeric % 6 === 0
+      ? numeric / 12
+      : Math.min(EMI_LIMITS.tenure.maxYears, Math.max(1, Math.round(numeric / 12)));
+  return String(cleanYears);
+}
+
+export interface EmiDefaultOptions {
+  defaultAmount?: number;
+  defaultAnnualRate?: number;
+  defaultTenure?: number;
+  defaultTenureUnit?: TenureUnit;
+}
+
+export function buildInitialEmiInputs(options: EmiDefaultOptions): EmiRawInputs {
+  return {
+    amount: options.defaultAmount !== undefined ? String(options.defaultAmount) : DEFAULT_EMI_INPUTS.amount,
+    annualRate:
+      options.defaultAnnualRate !== undefined
+        ? String(options.defaultAnnualRate)
+        : DEFAULT_EMI_INPUTS.annualRate,
+    tenure: options.defaultTenure !== undefined ? String(options.defaultTenure) : DEFAULT_EMI_INPUTS.tenure,
+    tenureUnit: options.defaultTenureUnit ?? DEFAULT_EMI_INPUTS.tenureUnit,
+  };
+}

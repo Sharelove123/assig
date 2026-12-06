@@ -76,7 +76,10 @@ src/
 ├── emi.test.ts                    # Unit tests for formula, edge cases, and validation
 ├── web-component.tsx              # <emi-calculator> Custom Element wrapper (Shadow DOM)
 ├── components/
-│   ├── EmiCalculator.tsx          # Accessible React UI component
+│   ├── EmiCalculator.tsx          # Stateful EMI calculator container
+│   ├── EmiInputs.tsx              # Amount, rate, and tenure input fields
+│   ├── RangeField.tsx             # Reusable numeric + range slider field
+│   ├── EmiSummary.tsx             # Monthly EMI, total interest, and breakdown bar
 │   ├── EmiCalculator.css          # Scoped styles (also inlined into Shadow DOM)
 │   └── EmiCalculator.test.tsx     # Component & Web Component integration tests
 ├── App.tsx                        # Demo host page
